@@ -81,7 +81,7 @@ const ProductDetail = () => {
                                     ['Categoría', product.categoria_nombre || 'Sin categoría'],
                                     ['Estado', product.estado],
                                     ['Visualizaciones', product.num_visualizaciones],
-                                    ['Envío', product.envio_disponible ? 'Disponible' : 'No disponible'],
+                                    ['Envío', <span className={product.envio_disponible ? 'text-success' : 'text-danger'}>{product.envio_disponible ? 'Disponible' : 'No disponible'}</span>],
                                     ['Recogida', product.lugar_recogida || 'No especificado'],
                                     ['Publicado', new Date(product.fecha_publicacion).toLocaleDateString()]
                                 ].map(([label, value]) => (
@@ -102,14 +102,18 @@ const ProductDetail = () => {
                                 <p className="text-muted mb-0">{product.vendedor_email}</p>
                             </div>
 
-                            {user?.id !== product.vendedor_id && (
+                            {user?.id === product.vendedor_id && (
+                                <Alert variant="warning" className="text-center mb-0">Este es tu producto</Alert>
+                            )}
+
+                            {user?.rol === 'admin' && user?.id !== product.vendedor_id && (
+                                <Alert variant="info" className="text-center mb-0">Los administradores no pueden comprar productos</Alert>
+                            )}
+
+                            {user?.id !== product.vendedor_id && user?.rol !== 'admin' && (
                                 <Button variant="success" size="lg" className="w-100" onClick={handlePurchase} disabled={purchasing}>
                                     {purchasing ? 'Procesando...' : 'Solicitar Compra'}
                                 </Button>
-                            )}
-
-                            {user?.id === product.vendedor_id && (
-                                <Alert variant="warning" className="text-center mb-0">Este es tu producto</Alert>
                             )}
                         </Card.Body>
                     </Col>

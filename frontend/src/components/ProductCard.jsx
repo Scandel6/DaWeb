@@ -18,7 +18,9 @@ const ProductCard = ({ product }) => (
             )}
             <div className="d-flex justify-content-between small text-muted mb-2">
                 <span>{product.num_visualizaciones} visualizaciones</span>
-                {product.envio_disponible && <span className="text-success">Envío disponible</span>}
+                <span className={product.envio_disponible ? 'text-success' : 'text-danger'}>
+                    {product.envio_disponible ? 'Envío disponible' : 'Envío no disponible'}
+                </span>
             </div>
             {product.lugar_recogida && (
                 <p className="small text-muted mb-0">{product.lugar_recogida}</p>
