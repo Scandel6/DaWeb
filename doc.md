@@ -131,3 +131,30 @@ curl -X POST http://localhost:3000/api/productos \
   -b "accessToken=TU_TOKEN_AQUI" \
   -d '{"titulo":"Producto nuevo","descripcion":"Descripción del producto","precio":100,"estado":"nuevo","categoria_id":1,"envio_disponible":true,"lugar_recogida":"Murcia centro"}'
 ```
+
+### Compraventas (`/api/compraventas`)
+
+| Método | Endpoint | Descripción | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/compraventas` | Solicitar compra de un producto | Sí |
+| GET | `/api/compraventas/usuarios/:id/venta` | Productos en venta de un usuario | No |
+| GET | `/api/compraventas/usuarios/:id/vendidos` | Productos vendidos por un usuario | No |
+| GET | `/api/compraventas/usuarios/:id/comprados` | Productos comprados por un usuario | No |
+
+#### Ejemplo: Solicitar compra (requiere cookie de autenticación)
+```bash
+curl -X POST http://localhost:3000/api/compraventas \
+  -H "Content-Type: application/json" \
+  -b "accessToken=TU_TOKEN_AQUI" \
+  -d '{"producto_id":1}'
+```
+
+#### Ejemplo: Obtener productos en venta de un usuario
+```bash
+curl "http://localhost:3000/api/compraventas/usuarios/2/venta?page=1&limit=10"
+```
+
+#### Ejemplo: Obtener productos vendidos por un usuario
+```bash
+curl "http://localhost:3000/api/compraventas/usuarios/2/vendidos?page=1&limit=10"
+```
