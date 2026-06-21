@@ -3,6 +3,7 @@
 ## Estructura final del proyecto
 ```
 /home/salva/web/
+├── docker-compose.yml
 ├── backend/
 │   ├── config/db.js
 │   ├── controllers/
@@ -70,6 +71,14 @@
 - `app.js`: Express con `express.json()`, `cookie-parser()`, CORS (`origin: http://localhost:5173`, `credentials: true`).
 - Puerto 3000.
 
+### 2.1.1 Docker Compose (`docker-compose.yml`)
+- Servicio MySQL 8.0 con:
+  - Puerto 3306 expuesto
+  - Variable `MYSQL_ROOT_PASSWORD` y `MYSQL_DATABASE`
+  - Volumen para persistencia de datos
+  - Montaje de `schema.sql` en `docker-entrypoint-initdb.d/` para inicialización automática
+- Comandos: `docker-compose up -d` (iniciar), `docker-compose down` (parar)
+
 ### 2.2 Auth (`/api/auth/*`)
 - `POST /api/auth/register` - alta de usuario (hash bcrypt).
 - `POST /api/auth/login` - verifica credenciales, firma JWT, lo devuelve en cookie HttpOnly.
@@ -78,7 +87,7 @@
 
 ### 2.3 Middleware auth (`middlewares/auth.js`)
 - Lee `req.cookies.accessToken`, verifica JWT, adjunta `req.user`.
-- Middleware `requireRole('gestor')` para rutas admin.
+- Middleware `requireRole('admin')` para rutas admin.
 
 ### 2.4 Productos (`/api/productos/*`)
 - `GET /api/productos` - lista con filtros (categoría, descripción, estado, precio máx) + paginación.
@@ -137,14 +146,15 @@
 1. **FASE 0** - Preparar estructura e instalar dependencias.
 2. **FASE 1** - Script SQL.
 3. **FASE 2.1** - Config backend + DB.
-4. **FASE 2.2-2.3** - Auth completo (register, login, logout, me, middleware).
-5. **FASE 2.4** - CRUD productos + categorías.
-6. **FASE 2.5** - Compraventas + listados usuario.
-7. **FASE 2.6** - Rutas admin.
-8. **FASE 3.1** - Infraestructura frontend (api.js, AuthContext, Router).
-9. **FASE 3.2** - Páginas públicas (Login, Register, Home, ProductDetail).
-10. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin).
-11. **FASE 4** - Estilos, responsive, CSS Grid, Bootstrap, detalles visuales.
+4. **FASE 2.1.1** - Docker Compose para MySQL.
+5. **FASE 2.2-2.3** - Auth completo (register, login, logout, me, middleware).
+6. **FASE 2.4** - CRUD productos + categorías.
+7. **FASE 2.5** - Compraventas + listados usuario.
+8. **FASE 2.6** - Rutas admin.
+9. **FASE 3.1** - Infraestructura frontend (api.js, AuthContext, Router).
+10. **FASE 3.2** - Páginas públicas (Login, Register, Home, ProductDetail).
+11. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin).
+12. **FASE 4** - Estilos, responsive, CSS Grid, Bootstrap, detalles visuales.
 
 ---
 
@@ -153,3 +163,4 @@
 - **Cliente HTTP:** fetch API nativa
 - **Hash contraseñas:** bcrypt
 - **Puerto backend:** 3000
+- **Base de datos:** MySQL 8.0 en Docker Compose

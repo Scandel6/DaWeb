@@ -40,7 +40,7 @@ Debes generar el script `schema.sql` para crear la base de datos relacional con 
 
 - **`compraventas`**:
   - `id` (INT, PK, Auto Incremental).
-  - `producto_id` (INT, FK referenciando `productos.id`).
+  - `producto_id` (INT, FK referenciando `productos.id`).en
   - `comprador_id` (INT, FK referenciando `usuarios.id`).
   - `fecha_solicitud` (DATETIME).
 
