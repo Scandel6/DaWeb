@@ -83,3 +83,38 @@ No es estrictamente necesario. Es un **truco común** para simplificar la constr
 Sirve para la **paginación**. La query principal tiene `LIMIT` y `OFFSET`, así que solo devuelve 10 productos por página. Pero el frontend necesita saber **cuántos productos hay en total** (con los filtros aplicados) para calcular cuántas páginas mostrar. `countQuery` hace un `COUNT(*)` con los mismos filtros pero sin LIMIT, y devuelve el total.
 
 Sin ella, no sabrías si hay 1 página o 50.
+
+---
+
+# Preguntas y Respuestas - Frontend
+
+## 7. ¿Qué función tiene `main.jsx`?
+
+Es el **punto de entrada** de la aplicación. Hace 3 cosas:
+1. Monta React en el `<div id="root">` del `index.html`
+2. Envuelve la app con `BrowserRouter` (para que funcionen las rutas)
+3. Envuelve con `AuthProvider` (para que cualquier componente pueda acceder al usuario autenticado)
+
+Sin estos "wrappers", ni las rutas ni el contexto de auth funcionarían.
+
+---
+
+## 8. ¿Qué función tiene `index.css`?
+
+Son los **estilos globales** de la aplicación. Se importan una sola vez en `main.jsx` y afectan a toda la app. Define:
+- Tipografía base (`font-family`)
+- Reset de márgenes y paddings (`* { margin: 0; padding: 0 }`)
+- Color de fondo general
+- Estilos para `.loading` y `.app`
+
+---
+
+## 9. ¿Qué función tiene `App.jsx`?
+
+Es el **componente raíz** que define las rutas. Decide qué página mostrar según la URL:
+- `/` → HomePage
+- `/login` → Login
+- `/dashboard` → DashboardUser (solo si hay usuario, si no redirige a `/login`)
+- `/admin` → DashboardAdmin (solo si el rol es `admin`, si no redirige a `/`)
+
+Por ahora las páginas son placeholders, pero en la Fase 3.2 se conectarán los componentes reales.

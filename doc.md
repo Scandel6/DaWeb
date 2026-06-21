@@ -177,3 +177,34 @@ curl "http://localhost:3000/api/admin/usuarios" \
 curl "http://localhost:3000/api/admin/compraventas" \
   -b "accessToken=TU_TOKEN_AQUI"
 ```
+
+---
+
+## Estructura del Frontend
+
+### Carpetas principales
+- `src/services/` - Servicios HTTP (api.js)
+- `src/context/` - Context API (AuthContext.jsx)
+- `src/pages/` - Páginas de la aplicación
+- `src/components/` - Componentes reutilizables
+
+### Servicios HTTP (`src/services/api.js`)
+Wrapper de fetch con `credentials: 'include'` para enviar cookies automáticamente en todas las peticiones.
+
+### Estado Global (`src/context/AuthContext.jsx`)
+- `user` - Usuario autenticado actual
+- `loading` - Estado de carga inicial
+- `login(email, clave)` - Iniciar sesión
+- `register(nombre, apellidos, email, clave)` - Registrar usuario
+- `logout()` - Cerrar sesión
+- `checkAuth()` - Verificar autenticación
+
+### Rutas de la aplicación
+| Ruta | Página | Acceso |
+|------|--------|--------|
+| `/` | HomePage | Público |
+| `/login` | Login | Público |
+| `/register` | Register | Público |
+| `/producto/:id` | ProductDetail | Público |
+| `/dashboard` | DashboardUser | Usuario autenticado |
+| `/admin` | DashboardAdmin | Rol admin |
