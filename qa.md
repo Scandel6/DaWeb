@@ -47,3 +47,39 @@ Porque dentro hacen operaciones que **tardan tiempo** y no bloquean el hilo:
 Sin `async/await`, tendrías que usar callbacks o promesas encadenadas (`.then().then()...`), lo cual es más lioso. `async/await` hace que el código asíncrono se lea como si fuera síncrono, pero por debajo Node.js sigue siendo no-bloqueante.
 
 `logout` **no** es `async` porque solo limpia una cookie — es una operación instantánea, no necesita esperar nada.
+
+---
+
+## 4. ¿Por qué se valida la contraseña fuera de la base de datos en `login`?
+
+Porque **bcrypt usa hashes con salt aleatorio**, lo que significa que la misma contraseña genera un hash diferente cada vez.
+
+Si intentaras hacer algo como:
+```sql
+SELECT * FROM usuarios WHERE email = ? AND clave = HASH(?)
+```
+
+No funcionaría porque:
+1. **MySQL no tiene funciones nativas para bcrypt**
+2. Aunque las tuviera, el salt sería diferente cada vez, así que el hash generado no coincidiría con el almacenado
+
+Por eso el flujo correcto es:
+1. Buscar el usuario por email en la BD
+2. Traer el hash almacenado (`user.clave`)
+3. Usar `bcrypt.compare(clave, user.clave)` que internamente extrae el salt del hash almacenado y lo usa para verificar
+
+Es el estándar de seguridad para contraseñas hasheadas.
+
+---
+
+## 5. ¿Por qué `WHERE 1=1` en `getAllProducts`?
+
+No es estrictamente necesario. Es un **truco común** para simplificar la construcción dinámica de queries. Así cada filtro puede empezar con `AND` sin tener que comprobar si es la primera condición o no. Se podría haber hecho de otra forma (por ejemplo, guardando los filtros en un array y uniéndolos con `AND`).
+
+---
+
+## 6. ¿Para qué sirve `countQuery` en `getAllProducts`?
+
+Sirve para la **paginación**. La query principal tiene `LIMIT` y `OFFSET`, así que solo devuelve 10 productos por página. Pero el frontend necesita saber **cuántos productos hay en total** (con los filtros aplicados) para calcular cuántas páginas mostrar. `countQuery` hace un `COUNT(*)` con los mismos filtros pero sin LIMIT, y devuelve el total.
+
+Sin ella, no sabrías si hay 1 página o 50.

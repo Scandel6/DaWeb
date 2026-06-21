@@ -99,3 +99,35 @@ curl -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"juan@email.com","clave":"123456"}'
 ```
+
+### Productos (`/api/productos`)
+
+| Método | Endpoint | Descripción | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/productos` | Listar productos (con filtros y paginación) | No |
+| GET | `/api/productos/categorias` | Listar categorías | No |
+| GET | `/api/productos/:id` | Detalle de un producto | No |
+| POST | `/api/productos` | Crear producto | Sí |
+| PUT | `/api/productos/:id` | Editar producto (solo vendedor) | Sí |
+| DELETE | `/api/productos/:id` | Eliminar producto (solo vendedor) | Sí |
+
+#### Parámetros de consulta para GET `/api/productos`
+- `categoria` - Filtrar por categoría (ID o nombre)
+- `descripcion` - Buscar en título y descripción
+- `estado` - Filtrar por estado (nuevo, como nuevo, buen estado, aceptable, para piezas o reparar)
+- `precio_max` - Precio máximo
+- `page` - Número de página (default: 1)
+- `limit` - Resultados por página (default: 10)
+
+#### Ejemplo: Listar productos con filtros
+```bash
+curl "http://localhost:3000/api/productos?categoria=Electrónica&precio_max=500&page=1&limit=10"
+```
+
+#### Ejemplo: Crear producto (requiere cookie de autenticación)
+```bash
+curl -X POST http://localhost:3000/api/productos \
+  -H "Content-Type: application/json" \
+  -b "accessToken=TU_TOKEN_AQUI" \
+  -d '{"titulo":"Producto nuevo","descripcion":"Descripción del producto","precio":100,"estado":"nuevo","categoria_id":1,"envio_disponible":true,"lugar_recogida":"Murcia centro"}'
+```
