@@ -12,15 +12,14 @@ const Navbar = () => {
     };
 
     return (
-        <BSNavbar bg="light" expand="lg">
+        <BSNavbar bg="dark" variant="dark" expand="lg">
             <BSNavbar.Brand as={Link} to="/">Compraventa 2ª Mano</BSNavbar.Brand>
             
             <BSNavbar.Toggle aria-controls="main-navbar" />
             
             <BSNavbar.Collapse id="main-navbar">
                 <Nav className="me-auto mt-2 mt-lg-0">
-                    <Nav.Link as={NavLink} to="/" end>Inicio</Nav.Link>
-                    
+                                        
                     {user && user.rol === 'usuario' && (
                         <Nav.Link as={NavLink} to="/dashboard">Mi Panel</Nav.Link>
                     )}
