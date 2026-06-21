@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Container, Card, Row, Col, Badge, Button, Alert } from 'react-bootstrap';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Loading from '../components/Loading';
 import '../styles/custom.css';
 
 const ProductDetail = () => {
