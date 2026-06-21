@@ -207,8 +207,8 @@ Wrapper de fetch con `credentials: 'include'` para enviar cookies automáticamen
 | `/login` | Login | Público | Formulario de inicio de sesión |
 | `/register` | Register | Público | Formulario de registro de usuario |
 | `/producto/:id` | ProductDetail | Público | Detalle de producto y solicitud de compra |
-| `/dashboard` | DashboardUser | Usuario autenticado | Panel de usuario (pendiente) |
-| `/admin` | DashboardAdmin | Rol admin | Panel de administración (pendiente) |
+| `/dashboard` | DashboardUser | Usuario | Panel de usuario con gestión de productos |
+| `/admin` | DashboardAdmin | Admin | Panel de administración |
 
 ### Páginas implementadas
 
@@ -234,7 +234,74 @@ Wrapper de fetch con `credentials: 'include'` para enviar cookies automáticamen
 - Botón "Solicitar Compra" (redirige a login si no autenticado)
 - Incrementa contador de visualizaciones
 
+#### DashboardUser (`/dashboard`)
+- Panel con pestañas para gestionar productos
+- **Crear Producto**: Formulario completo para dar de alta nuevos productos
+- **Mis Productos en Venta**: Grid con los productos actualmente en venta del usuario
+- **Productos Vendidos**: Tabla con historial de ventas realizadas
+- **Productos Comprados**: Tabla con historial de compras realizadas
+
+#### DashboardAdmin (`/admin`)
+- Panel de administración exclusivo para rol admin
+- Resumen estadístico: total usuarios, total compraventas, volumen total
+- Tabla de todos los usuarios registrados con su rol
+- Tabla de todas las compraventas realizadas en la plataforma
+
 ### Componentes reutilizables
 - `ProductCard` - Tarjeta de producto para el grid
 - `FilterForm` - Formulario de filtros de búsqueda
 - `Pagination` - Controles de paginación
+- `Navbar` - Barra de navegación con login/logout condicional según rol
+
+#### Navbar
+Barra de navegación superior que se muestra en todas las páginas. Incluye:
+- Logo/título del sitio con enlace a la página principal
+- **Si no está autenticado**: Enlaces a "Iniciar Sesión" y "Registrarse"
+- **Si está autenticado como usuario**: Enlace a "Mi Panel" (DashboardUser)
+- **Si está autenticado como admin**: Enlace a "Panel Admin" (DashboardAdmin)
+- Nombre del usuario autenticado y botón "Cerrar Sesión"
+- Diseño responsive con menú hamburguesa en móviles
+
+---
+
+## Diseño Visual y UI/UX
+
+### Paleta de Colores
+Se ha definido una paleta de colores coherente mediante variables CSS:
+
+- **Primary**: `#4a90e2` (azul) - Color principal para botones y enlaces
+- **Primary Dark**: `#357abd` - Variación oscura para hover
+- **Secondary**: `#6c757d` (gris) - Color secundario
+- **Success**: `#28a745` (verde) - Para acciones exitosas
+- **Danger**: `#dc3545` (rojo) - Para errores y alertas
+- **Warning**: `#ffc107` (amarillo) - Para advertencias
+- **Info**: `#17a2b8` (cian) - Para información
+
+### Tipografía
+- **Fuente principal**: Inter (Google Fonts)
+- **Pesos disponibles**: 300, 400, 500, 600, 700
+- **Fallback**: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif
+
+### Diseño Responsive
+- **Mobile-first**: Diseñado primero para móviles y escalado para pantallas mayores
+- **Breakpoints**:
+  - `576px` - Móviles pequeños
+  - `768px` - Tablets
+  - `992px` - Laptops
+  - `1200px` - Desktops
+
+### Componentes Visuales Mejorados
+- **Cards**: Sombras suaves, hover con elevación, bordes redondeados
+- **Botones**: Transiciones suaves, hover con elevación y sombra
+- **Formularios**: Focus con borde azul y sombra sutil
+- **Tablas**: Bordes redondeados, hover en filas, encabezados destacados
+- **Tabs**: Indicador de pestaña activa con borde inferior
+- **Paginación**: Botones con hover animado y transiciones
+- **Navbar**: Sombra inferior, marca con peso de fuente destacado
+- **Badges**: Bordes redondeados, padding mejorado
+
+### Efectos y Animaciones
+- **Transiciones**: 0.3s ease para todos los elementos interactivos
+- **Hover**: Elevación de cards y botones con `translateY`
+- **Sombras**: Tres niveles (sm, md, lg) para profundidad visual
+- **Gradientes**: Imágenes de productos con gradientes diagonales y overlay

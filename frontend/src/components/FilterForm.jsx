@@ -89,6 +89,7 @@ const FilterForm = ({ onFilter, initialFilters = {} }) => {
                                     value={filters.estado}
                                     onChange={handleChange}
                                 >
+                                    {/* Hardcodeado, cambiar? */}
                                     <option value="">Todos</option>
                                     <option value="nuevo">Nuevo</option>
                                     <option value="como nuevo">Como nuevo</option>

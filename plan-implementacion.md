@@ -27,6 +27,7 @@
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── Navbar.jsx
 │   │   │   ├── ProductCard.jsx
 │   │   │   ├── FilterForm.jsx
 │   │   │   └── Pagination.jsx
@@ -134,7 +135,7 @@
 | `HomePage` | `/` | Buscador + filtros + grid de productos + paginación |
 | `ProductDetail` | `/producto/:id` | Detalle + botón "Solicitar Compra" |
 
-### 3.3 Páginas privadas ⏳
+### 3.3 Páginas privadas ✅
 | Página | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | `DashboardUser` | `/dashboard` | Usuario | Alta producto + mis productos en venta/vendidos/comprados |
@@ -146,7 +147,7 @@
 | `ProductCard` | ✅ | Tarjeta de producto para el grid |
 | `FilterForm` | ✅ | Formulario de filtros (categoría, texto, estado, precio máx) |
 | `Pagination` | ✅ | Controles de paginación |
-| `Navbar` | ⏳ | Navegación con login/logout condicional según rol |
+| `Navbar` | ✅ | Navegación con login/logout condicional según rol |
 
 ---
 
@@ -170,9 +171,9 @@
 8. **FASE 2.6** - Rutas admin. ✅
 9. **FASE 3.1** - Infraestructura frontend (api.js, AuthContext, Router). ✅
 10. **FASE 3.2** - Páginas públicas (Login, Register, Home, ProductDetail) con react-bootstrap. ✅
-11. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin). ⏳
-12. **FASE 3.4** - Componente Navbar. ⏳
-13. **FASE 4** - Estilos adicionales, detalles visuales, responsive. ⏳
+11. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin). ✅
+12. **FASE 3.4** - Componente Navbar. ✅
+13. **FASE 4** - Estilos adicionales, detalles visuales, responsive. ✅
 
 ---
 
