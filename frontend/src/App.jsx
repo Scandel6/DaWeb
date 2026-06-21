@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
+import Loading from './components/Loading'
 import HomePage from './pages/HomePage'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -13,7 +14,7 @@ function App() {
   const { user, loading } = useAuth()
 
   if (loading) {
-    return <div className="loading">Cargando...</div>
+    return <Loading />
   }
 
   return (

@@ -1,65 +1,43 @@
 import { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Form, Button, Alert, Tabs, Tab, Table, Badge } from 'react-bootstrap';
+import { Container, Card, Form, Button, Alert, Tabs, Tab, Table } from 'react-bootstrap';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import Loading from '../components/Loading';
+import '../styles/custom.css';
 
 const DashboardUser = () => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('crear');
-    
-    // Estado para crear producto
-    const [newProduct, setNewProduct] = useState({
-        titulo: '',
-        descripcion: '',
-        precio: '',
-        estado: 'nuevo',
-        categoria_id: '',
-        envio_disponible: false,
-        lugar_recogida: ''
-    });
+    const [newProduct, setNewProduct] = useState({ titulo: '', descripcion: '', precio: '', estado: 'nuevo', categoria_id: '', envio_disponible: false, lugar_recogida: '' });
     const [categorias, setCategorias] = useState([]);
     const [creating, setCreating] = useState(false);
     const [createError, setCreateError] = useState('');
     const [createSuccess, setCreateSuccess] = useState('');
-
-    // Estado para listados
     const [productosVenta, setProductosVenta] = useState([]);
     const [productosVendidos, setProductosVendidos] = useState([]);
     const [productosComprados, setProductosComprados] = useState([]);
     const [loadingListas, setLoadingListas] = useState(false);
 
     useEffect(() => {
-        loadCategorias();
+        (async () => {
+            try { setCategorias(await api.get('/productos/categorias')); } catch {}
+        })();
         loadUserProducts();
     }, []);
-
-    const loadCategorias = async () => {
-        try {
-            const data = await api.get('/productos/categorias');
-            setCategorias(data);
-        } catch (error) {
-            console.error('Error al cargar categorías:', error);
-        }
-    };
 
     const loadUserProducts = async () => {
         setLoadingListas(true);
         try {
-            // Cargar productos en venta
-            const ventaResponse = await api.get(`/compraventas/usuarios/${user.id}/venta`);
-            setProductosVenta(ventaResponse.products || []);
-
-            // Cargar productos vendidos
-            const vendidosResponse = await api.get(`/compraventas/usuarios/${user.id}/vendidos`);
-            setProductosVendidos(vendidosResponse.products || []);
-
-            // Cargar productos comprados
-            const compradosResponse = await api.get(`/compraventas/usuarios/${user.id}/comprados`);
-            setProductosComprados(compradosResponse.products || []);
-        } catch (error) {
-            console.error('Error al cargar productos del usuario:', error);
-        } finally {
+            const [vta, ven, com] = await Promise.all([
+                api.get(`/compraventas/usuarios/${user.id}/venta`),
+                api.get(`/compraventas/usuarios/${user.id}/vendidos`),
+                api.get(`/compraventas/usuarios/${user.id}/comprados`)
+            ]);
+            setProductosVenta(vta.products || []);
+            setProductosVendidos(ven.products || []);
+            setProductosComprados(com.products || []);
+        } catch {} finally {
             setLoadingListas(false);
         }
     };
@@ -69,167 +47,81 @@ const DashboardUser = () => {
         setCreating(true);
         setCreateError('');
         setCreateSuccess('');
-
         try {
-            const productData = {
+            await api.post('/productos', {
                 ...newProduct,
                 precio: parseFloat(newProduct.precio),
                 categoria_id: newProduct.categoria_id ? parseInt(newProduct.categoria_id) : null
-            };
-            
-            await api.post('/productos', productData);
-            setCreateSuccess('Producto creado exitosamente');
-            
-            // Resetear formulario
-            setNewProduct({
-                titulo: '',
-                descripcion: '',
-                precio: '',
-                estado: 'nuevo',
-                categoria_id: '',
-                envio_disponible: false,
-                lugar_recogida: ''
             });
-            
-            // Recargar productos
+            setCreateSuccess('Producto creado exitosamente');
+            setNewProduct({ titulo: '', descripcion: '', precio: '', estado: 'nuevo', categoria_id: '', envio_disponible: false, lugar_recogida: '' });
             loadUserProducts();
-        } catch (error) {
-            setCreateError(error.message);
+        } catch (err) {
+            setCreateError(err.message);
         } finally {
             setCreating(false);
         }
     };
 
-    const handleInputChange = (e) => {
-        const { name, value, type, checked } = e.target;
-        setNewProduct(prev => ({
-            ...prev,
-            [name]: type === 'checkbox' ? checked : value
-        }));
+    const update = (field) => (e) => {
+        const { value, type, checked } = e.target;
+        setNewProduct(prev => ({ ...prev, [field]: type === 'checkbox' ? checked : value }));
     };
+
+    const OPT_ESTADOS = ['nuevo', 'como nuevo', 'buen estado', 'aceptable', 'para piezas o reparar'];
 
     return (
         <Container className="py-4">
-            <h1 className="mb-4">Panel de Usuario</h1>
+            <h1 className="h3 mb-1">Mi Panel</h1>
+            <p className="text-muted mb-4">Gestiona tus productos y compraventas</p>
             
-            <Tabs
-                activeKey={activeTab}
-                onSelect={(k) => setActiveTab(k || 'crear')}
-                className="mb-4"
-            >
-                {/* Tab para crear producto */}
+            <Tabs activeKey={activeTab} onSelect={(k) => setActiveTab(k || 'crear')} className="mb-4">
                 <Tab eventKey="crear" title="Crear Producto">
-                    <Card>
+                    <Card className="shadow-sm">
+                        <Card.Header><h5 className="mb-0">Nuevo Producto</h5></Card.Header>
                         <Card.Body>
-                            <h3 className="mb-3">Nuevo Producto</h3>
-                            
                             {createError && <Alert variant="danger">{createError}</Alert>}
                             {createSuccess && <Alert variant="success">{createSuccess}</Alert>}
-                            
                             <Form onSubmit={handleCreateProduct}>
-                                <Row>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Título *</Form.Label>
-                                            <Form.Control
-                                                type="text"
-                                                name="titulo"
-                                                value={newProduct.titulo}
-                                                onChange={handleInputChange}
-                                                required
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Precio *</Form.Label>
-                                            <Form.Control
-                                                type="number"
-                                                name="precio"
-                                                value={newProduct.precio}
-                                                onChange={handleInputChange}
-                                                step="0.01"
-                                                min="0"
-                                                required
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <Form.Group className="mb-3">
+                                <div className="filters-grid">
+                                    <Form.Group>
+                                        <Form.Label>Título *</Form.Label>
+                                        <Form.Control type="text" value={newProduct.titulo} onChange={update('titulo')} required />
+                                    </Form.Group>
+                                    <Form.Group>
+                                        <Form.Label>Precio (€) *</Form.Label>
+                                        <Form.Control type="number" value={newProduct.precio} onChange={update('precio')} step="0.01" min="0" required />
+                                    </Form.Group>
+                                </div>
+                                <Form.Group className="mt-3">
                                     <Form.Label>Descripción</Form.Label>
-                                    <Form.Control
-                                        as="textarea"
-                                        name="descripcion"
-                                        value={newProduct.descripcion}
-                                        onChange={handleInputChange}
-                                        rows={3}
-                                    />
+                                    <Form.Control as="textarea" value={newProduct.descripcion} onChange={update('descripcion')} rows={3} />
                                 </Form.Group>
-
-                                <Row>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Estado *</Form.Label>
-                                            <Form.Select
-                                                name="estado"
-                                                value={newProduct.estado}
-                                                onChange={handleInputChange}
-                                                required
-                                            >
-                                                <option value="nuevo">Nuevo</option>
-                                                <option value="como nuevo">Como nuevo</option>
-                                                <option value="buen estado">Buen estado</option>
-                                                <option value="aceptable">Aceptable</option>
-                                                <option value="para piezas o reparar">Para piezas o reparar</option>
-                                            </Form.Select>
-                                        </Form.Group>
-                                    </Col>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Categoría</Form.Label>
-                                            <Form.Select
-                                                name="categoria_id"
-                                                value={newProduct.categoria_id}
-                                                onChange={handleInputChange}
-                                            >
-                                                <option value="">Sin categoría</option>
-                                                {categorias.map(cat => (
-                                                    <option key={cat.id} value={cat.id}>{cat.nombre}</option>
-                                                ))}
-                                            </Form.Select>
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <Row>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Label>Lugar de recogida</Form.Label>
-                                            <Form.Control
-                                                type="text"
-                                                name="lugar_recogida"
-                                                value={newProduct.lugar_recogida}
-                                                onChange={handleInputChange}
-                                                placeholder="Ej: Murcia centro"
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                    <Col md={6}>
-                                        <Form.Group className="mb-3">
-                                            <Form.Check
-                                                type="checkbox"
-                                                name="envio_disponible"
-                                                label="Envío disponible"
-                                                checked={newProduct.envio_disponible}
-                                                onChange={handleInputChange}
-                                                className="mt-4"
-                                            />
-                                        </Form.Group>
-                                    </Col>
-                                </Row>
-
-                                <Button type="submit" variant="primary" disabled={creating}>
+                                <div className="filters-grid mt-3">
+                                    <Form.Group>
+                                        <Form.Label>Estado *</Form.Label>
+                                        <Form.Select value={newProduct.estado} onChange={update('estado')} required>
+                                            {OPT_ESTADOS.map(e => <option key={e} value={e}>{e}</option>)}
+                                        </Form.Select>
+                                    </Form.Group>
+                                    <Form.Group>
+                                        <Form.Label>Categoría</Form.Label>
+                                        <Form.Select value={newProduct.categoria_id} onChange={update('categoria_id')}>
+                                            <option value="">Sin categoría</option>
+                                            {categorias.map(cat => <option key={cat.id} value={cat.id}>{cat.nombre}</option>)}
+                                        </Form.Select>
+                                    </Form.Group>
+                                </div>
+                                <div className="filters-grid mt-3">
+                                    <Form.Group>
+                                        <Form.Label>Lugar de recogida</Form.Label>
+                                        <Form.Control type="text" value={newProduct.lugar_recogida} onChange={update('lugar_recogida')} placeholder="Ej: Murcia centro" />
+                                    </Form.Group>
+                                    <Form.Group>
+                                        <Form.Check type="checkbox" label="Envío disponible" checked={newProduct.envio_disponible} onChange={update('envio_disponible')} className="mt-4" />
+                                    </Form.Group>
+                                </div>
+                                <Button type="submit" variant="primary" className="mt-3" disabled={creating}>
                                     {creating ? 'Creando...' : 'Crear Producto'}
                                 </Button>
                             </Form>
@@ -237,98 +129,54 @@ const DashboardUser = () => {
                     </Card>
                 </Tab>
 
-                {/* Tab para productos en venta */}
-                <Tab eventKey="venta" title="Mis Productos en Venta">
-                    <Card>
+                <Tab eventKey="venta" title={`En Venta (${productosVenta.length})`}>
+                    <Card className="shadow-sm">
+                        <Card.Header><h5 className="mb-0">Mis Productos en Venta</h5></Card.Header>
                         <Card.Body>
-                            <h3 className="mb-3">Productos en Venta ({productosVenta.length})</h3>
-                            
-                            {loadingListas ? (
-                                <div className="text-center py-4">Cargando...</div>
-                            ) : productosVenta.length === 0 ? (
-                                <Alert variant="info">No tienes productos en venta</Alert>
+                            {loadingListas ? <Loading /> : productosVenta.length === 0 ? (
+                                <Alert variant="info" className="mb-0">No tienes productos en venta</Alert>
                             ) : (
-                                <Row className="g-3">
-                                    {productosVenta.map(product => (
-                                        <Col key={product.id} xs={12} sm={6} lg={4}>
-                                            <ProductCard product={product} />
-                                        </Col>
+                                <div className="dashboard-products-grid">
+                                    {productosVenta.map(p => <ProductCard key={p.id} product={p} />)}
+                                </div>
+                            )}
+                        </Card.Body>
+                    </Card>
+                </Tab>
+
+                <Tab eventKey="vendidos" title={`Vendidos (${productosVendidos.length})`}>
+                    <Card className="shadow-sm">
+                        <Card.Header><h5 className="mb-0">Productos Vendidos</h5></Card.Header>
+                        {loadingListas ? <Loading /> : productosVendidos.length === 0 ? (
+                            <Card.Body><Alert variant="info" className="mb-0">No has vendido ningún producto todavía</Alert></Card.Body>
+                        ) : (
+                            <Table responsive hover className="mb-0">
+                                <thead><tr><th>Título</th><th>Precio</th><th>Comprador</th><th>Fecha</th></tr></thead>
+                                <tbody>
+                                    {productosVendidos.map(p => (
+                                        <tr key={p.id}><td>{p.titulo}</td><td className="fw-bold text-primary">{p.precio}€</td><td>{p.comprador_nombre} {p.comprador_apellidos}</td><td>{new Date(p.fecha_solicitud).toLocaleDateString()}</td></tr>
                                     ))}
-                                </Row>
-                            )}
-                        </Card.Body>
+                                </tbody>
+                            </Table>
+                        )}
                     </Card>
                 </Tab>
 
-                {/* Tab para productos vendidos */}
-                <Tab eventKey="vendidos" title="Productos Vendidos">
-                    <Card>
-                        <Card.Body>
-                            <h3 className="mb-3">Productos Vendidos ({productosVendidos.length})</h3>
-                            
-                            {loadingListas ? (
-                                <div className="text-center py-4">Cargando...</div>
-                            ) : productosVendidos.length === 0 ? (
-                                <Alert variant="info">No has vendido ningún producto todavía</Alert>
-                            ) : (
-                                <Table responsive hover>
-                                    <thead>
-                                        <tr>
-                                            <th>Título</th>
-                                            <th>Precio</th>
-                                            <th>Comprador</th>
-                                            <th>Fecha venta</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {productosVendidos.map(product => (
-                                            <tr key={product.id}>
-                                                <td>{product.titulo}</td>
-                                                <td>{product.precio}€</td>
-                                                <td>{product.comprador_nombre} {product.comprador_apellidos}</td>
-                                                <td>{new Date(product.fecha_solicitud).toLocaleDateString()}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </Table>
-                            )}
-                        </Card.Body>
-                    </Card>
-                </Tab>
-
-                {/* Tab para productos comprados */}
-                <Tab eventKey="comprados" title="Productos Comprados">
-                    <Card>
-                        <Card.Body>
-                            <h3 className="mb-3">Productos Comprados ({productosComprados.length})</h3>
-                            
-                            {loadingListas ? (
-                                <div className="text-center py-4">Cargando...</div>
-                            ) : productosComprados.length === 0 ? (
-                                <Alert variant="info">No has comprado ningún producto todavía</Alert>
-                            ) : (
-                                <Table responsive hover>
-                                    <thead>
-                                        <tr>
-                                            <th>Título</th>
-                                            <th>Precio</th>
-                                            <th>Vendedor</th>
-                                            <th>Fecha compra</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {productosComprados.map(product => (
-                                            <tr key={product.id}>
-                                                <td>{product.titulo}</td>
-                                                <td>{product.precio}€</td>
-                                                <td>{product.vendedor_nombre} {product.vendedor_apellidos}</td>
-                                                <td>{new Date(product.fecha_solicitud).toLocaleDateString()}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </Table>
-                            )}
-                        </Card.Body>
+                <Tab eventKey="comprados" title={`Comprados (${productosComprados.length})`}>
+                    <Card className="shadow-sm">
+                        <Card.Header><h5 className="mb-0">Productos Comprados</h5></Card.Header>
+                        {loadingListas ? <Loading /> : productosComprados.length === 0 ? (
+                            <Card.Body><Alert variant="info" className="mb-0">No has comprado ningún producto todavía</Alert></Card.Body>
+                        ) : (
+                            <Table responsive hover className="mb-0">
+                                <thead><tr><th>Título</th><th>Precio</th><th>Vendedor</th><th>Fecha</th></tr></thead>
+                                <tbody>
+                                    {productosComprados.map(p => (
+                                        <tr key={p.id}><td>{p.titulo}</td><td className="fw-bold text-primary">{p.precio}€</td><td>{p.vendedor_nombre} {p.vendedor_apellidos}</td><td>{new Date(p.fecha_solicitud).toLocaleDateString()}</td></tr>
+                                    ))}
+                                </tbody>
+                            </Table>
+                        )}
                     </Card>
                 </Tab>
             </Tabs>

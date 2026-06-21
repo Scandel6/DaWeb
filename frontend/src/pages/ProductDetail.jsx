@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Container, Card, Row, Col, Badge, Button, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Card, Badge, Button, Alert } from 'react-bootstrap';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Loading from '../components/Loading';
-import '../styles/custom.css';
 
 const ProductDetail = () => {
     const { id } = useParams();
@@ -16,32 +15,24 @@ const ProductDetail = () => {
     const [purchasing, setPurchasing] = useState(false);
 
     useEffect(() => {
-        loadProduct();
+        (async () => {
+            setLoading(true);
+            setError('');
+            try {
+                const data = await api.get(`/productos/${id}`);
+                setProduct(data);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        })();
     }, [id]);
 
-    const loadProduct = async () => {
-        setLoading(true);
-        setError('');
-
-        try {
-            const data = await api.get(`/productos/${id}`);
-            setProduct(data);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
-
     const handlePurchase = async () => {
-        if (!user) {
-            navigate('/login');
-            return;
-        }
-
+        if (!user) { navigate('/login'); return; }
         setPurchasing(true);
         setError('');
-
         try {
             await api.post('/compraventas', { producto_id: parseInt(id) });
             alert('¡Compra solicitada con éxito!');
@@ -53,59 +44,51 @@ const ProductDetail = () => {
         }
     };
 
-    if (loading) {
-        return <Container className="py-5 text-center text-muted">Cargando producto...</Container>;
-    }
+    if (loading) return <Container className="py-4"><Loading /></Container>;
 
-    if (error) {
-        return (
-            <Container className="py-5">
-                <Alert variant="danger">{error}</Alert>
-            </Container>
-        );
-    }
+    if (error) return (
+        <Container className="py-5">
+            <Alert variant="danger">{error}</Alert>
+            <div className="text-center mt-3">
+                <Link to="/" className="btn btn-outline-primary">Volver al inicio</Link>
+            </div>
+        </Container>
+    );
 
-    if (!product) {
-        return <Container className="py-5 text-center text-muted">Producto no encontrado</Container>;
-    }
+    if (!product) return (
+        <Container className="py-5 text-center">
+            <p className="text-muted mb-3">Producto no encontrado</p>
+            <Link to="/" className="btn btn-outline-primary">Volver al inicio</Link>
+        </Container>
+    );
 
     return (
         <Container className="py-4">
-            <div className="mb-3">
-                <Link to="/" className="text-decoration-none">← Volver</Link>
-            </div>
+            <Link to="/" className="d-inline-block mb-4">&larr; Volver</Link>
 
             <Card className="shadow-sm">
                 <Row className="g-0">
-                    <Col md={6}>
-                        <div className="product-image-detail h-100 d-flex align-items-start justify-content-end p-3">
-                            <Badge bg="light" text="dark" className="fs-6">{product.estado}</Badge>
-                        </div>
-                    </Col>
-                    <Col md={6}>
+                    <Col md={12}>
                         <Card.Body className="p-4">
-                            <Card.Title as="h1" className="mb-3">{product.titulo}</Card.Title>
-                            <h2 className="text-primary mb-4">{product.precio}€</h2>
+                            <div className="d-flex justify-content-between align-items-start mb-3">
+                                <Card.Title as="h1" className="mb-0">{product.titulo}</Card.Title>
+                                <Badge bg="light" text="dark">{product.estado}</Badge>
+                            </div>
+                            <h2 className="text-primary fw-bold mb-4">{product.precio}€</h2>
 
                             <div className="mb-4">
-                                <div className="border-bottom py-2">
-                                    <strong>Categoría:</strong> {product.categoria_nombre || 'Sin categoría'}
-                                </div>
-                                <div className="border-bottom py-2">
-                                    <strong>Estado:</strong> {product.estado}
-                                </div>
-                                <div className="border-bottom py-2">
-                                    <strong>Visualizaciones:</strong> {product.num_visualizaciones}
-                                </div>
-                                <div className="border-bottom py-2">
-                                    <strong>Envío:</strong> {product.envio_disponible ? 'Disponible' : 'No disponible'}
-                                </div>
-                                <div className="border-bottom py-2">
-                                    <strong>Recogida:</strong> {product.lugar_recogida || 'No especificado'}
-                                </div>
-                                <div className="border-bottom py-2">
-                                    <strong>Publicado:</strong> {new Date(product.fecha_publicacion).toLocaleDateString()}
-                                </div>
+                                {[
+                                    ['Categoría', product.categoria_nombre || 'Sin categoría'],
+                                    ['Estado', product.estado],
+                                    ['Visualizaciones', product.num_visualizaciones],
+                                    ['Envío', product.envio_disponible ? 'Disponible' : 'No disponible'],
+                                    ['Recogida', product.lugar_recogida || 'No especificado'],
+                                    ['Publicado', new Date(product.fecha_publicacion).toLocaleDateString()]
+                                ].map(([label, value]) => (
+                                    <div key={label} className="border-bottom py-2">
+                                        <strong>{label}:</strong> {value}
+                                    </div>
+                                ))}
                             </div>
 
                             <div className="mb-4">
@@ -120,21 +103,13 @@ const ProductDetail = () => {
                             </div>
 
                             {user?.id !== product.vendedor_id && (
-                                <Button
-                                    variant="success"
-                                    size="lg"
-                                    className="w-100"
-                                    onClick={handlePurchase}
-                                    disabled={purchasing}
-                                >
+                                <Button variant="success" size="lg" className="w-100" onClick={handlePurchase} disabled={purchasing}>
                                     {purchasing ? 'Procesando...' : 'Solicitar Compra'}
                                 </Button>
                             )}
 
                             {user?.id === product.vendedor_id && (
-                                <Alert variant="warning" className="text-center mb-0">
-                                    Este es tu producto
-                                </Alert>
+                                <Alert variant="warning" className="text-center mb-0">Este es tu producto</Alert>
                             )}
                         </Card.Body>
                     </Col>
