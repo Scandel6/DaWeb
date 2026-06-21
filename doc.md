@@ -15,6 +15,7 @@
 - react
 - react-dom
 - react-router-dom
+- react-bootstrap
 
 ---
 
@@ -200,11 +201,40 @@ Wrapper de fetch con `credentials: 'include'` para enviar cookies automáticamen
 - `checkAuth()` - Verificar autenticación
 
 ### Rutas de la aplicación
-| Ruta | Página | Acceso |
-|------|--------|--------|
-| `/` | HomePage | Público |
-| `/login` | Login | Público |
-| `/register` | Register | Público |
-| `/producto/:id` | ProductDetail | Público |
-| `/dashboard` | DashboardUser | Usuario autenticado |
-| `/admin` | DashboardAdmin | Rol admin |
+| Ruta | Página | Acceso | Descripción |
+|------|--------|--------|-------------|
+| `/` | HomePage | Público | Listado de productos con filtros y paginación |
+| `/login` | Login | Público | Formulario de inicio de sesión |
+| `/register` | Register | Público | Formulario de registro de usuario |
+| `/producto/:id` | ProductDetail | Público | Detalle de producto y solicitud de compra |
+| `/dashboard` | DashboardUser | Usuario autenticado | Panel de usuario (pendiente) |
+| `/admin` | DashboardAdmin | Rol admin | Panel de administración (pendiente) |
+
+### Páginas implementadas
+
+#### Login (`/login`)
+- Formulario de email y contraseña
+- Redirige a `/dashboard` (usuario) o `/admin` (admin) tras login exitoso
+- Enlace a página de registro
+
+#### Register (`/register`)
+- Formulario con nombre, apellidos, email, contraseña y confirmación
+- Validación de contraseñas coincidentes
+- Redirige a `/login` tras registro exitoso
+
+#### HomePage (`/`)
+- Listado de productos en grid responsive
+- Filtros: búsqueda, categoría, estado, precio máximo
+- Paginación de resultados
+- Muestra categoría, estado, precio, visualizaciones, envío y ubicación
+
+#### ProductDetail (`/producto/:id`)
+- Detalle completo del producto
+- Información del vendedor
+- Botón "Solicitar Compra" (redirige a login si no autenticado)
+- Incrementa contador de visualizaciones
+
+### Componentes reutilizables
+- `ProductCard` - Tarjeta de producto para el grid
+- `FilterForm` - Formulario de filtros de búsqueda
+- `Pagination` - Controles de paginación

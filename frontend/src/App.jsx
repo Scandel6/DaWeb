@@ -1,5 +1,9 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
+import HomePage from './pages/HomePage'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import ProductDetail from './pages/ProductDetail'
 import './App.css'
 
 function App() {
@@ -12,10 +16,10 @@ function App() {
   return (
     <div className="app">
       <Routes>
-        <Route path="/" element={<div>HomePage (próximamente)</div>} />
-        <Route path="/login" element={<div>Login (próximamente)</div>} />
-        <Route path="/register" element={<div>Register (próximamente)</div>} />
-        <Route path="/producto/:id" element={<div>ProductDetail (próximamente)</div>} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={!user ? <Login /> : <Navigate to="/dashboard" />} />
+        <Route path="/register" element={!user ? <Register /> : <Navigate to="/dashboard" />} />
+        <Route path="/producto/:id" element={<ProductDetail />} />
         <Route path="/dashboard" element={
           user ? <div>DashboardUser (próximamente)</div> : <Navigate to="/login" />
         } />

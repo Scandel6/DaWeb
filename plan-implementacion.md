@@ -5,46 +5,56 @@
 /home/salva/web/
 ├── docker-compose.yml
 ├── backend/
-│   ├── config/db.js
+│   ├── config/
+│   │   └── db.js
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── productController.js
+│   │   ├── compraventaController.js
 │   │   └── adminController.js
 │   ├── middlewares/
 │   │   └── auth.js
 │   ├── routes/
 │   │   ├── auth.js
 │   │   ├── products.js
+│   │   ├── compraventas.js
 │   │   └── admin.js
 │   ├── schema.sql
 │   ├── app.js
+│   ├── .env
+│   ├── .env.example
 │   └── package.json
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Navbar.jsx
 │   │   │   ├── ProductCard.jsx
 │   │   │   ├── FilterForm.jsx
 │   │   │   └── Pagination.jsx
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx
 │   │   ├── pages/
-│   │   │   ├── HomePage.jsx
 │   │   │   ├── Login.jsx
 │   │   │   ├── Register.jsx
+│   │   │   ├── HomePage.jsx
 │   │   │   ├── ProductDetail.jsx
 │   │   │   ├── DashboardUser.jsx
 │   │   │   └── DashboardAdmin.jsx
 │   │   ├── services/
 │   │   │   └── api.js
+│   │   ├── styles/
+│   │   │   └── custom.css
 │   │   ├── App.jsx
+│   │   ├── App.css
 │   │   ├── main.jsx
 │   │   └── index.css
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
 ├── entrega.md
-└── plan.md
+├── plan.md
+├── plan-implementacion.md
+├── qa.md
+└── doc.md
 ```
 
 ---
@@ -111,50 +121,58 @@
 
 ## FASE 3: Frontend (React + Vite)
 
-### 3.1 Infraestructura
+### 3.1 Infraestructura ✅
 - `services/api.js`: wrapper de `fetch` con `credentials: 'include'` y base URL `http://localhost:3000/api`.
 - `context/AuthContext.jsx`: estado global del usuario (usa `/api/auth/me` al cargar).
 - `App.jsx`: React Router con rutas públicas/privadas.
 
-### 3.2 Páginas
+### 3.2 Páginas públicas ✅
+| Página | Ruta | Descripción |
+|---|---|---|
+| `Login` | `/login` | Formulario email/clave |
+| `Register` | `/register` | Formulario alta usuario |
+| `HomePage` | `/` | Buscador + filtros + grid de productos + paginación |
+| `ProductDetail` | `/producto/:id` | Detalle + botón "Solicitar Compra" |
+
+### 3.3 Páginas privadas ⏳
 | Página | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `Login` | `/login` | Público | Formulario email/clave |
-| `Register` | `/register` | Público | Formulario alta usuario |
-| `HomePage` | `/` | Público | Buscador + filtros + grid de productos + paginación |
-| `ProductDetail` | `/producto/:id` | Público | Detalle + botón "Solicitar Compra" |
 | `DashboardUser` | `/dashboard` | Usuario | Alta producto + mis productos en venta/vendidos/comprados |
-| `DashboardAdmin` | `/admin` | Gestor | Tabla usuarios + tabla compraventas globales |
+| `DashboardAdmin` | `/admin` | Admin | Tabla usuarios + tabla compraventas globales |
 
-### 3.3 Componentes reutilizables
-- `Navbar` - navegación con login/logout condicional según rol.
-- `ProductCard` - tarjeta de producto para el grid.
-- `FilterForm` - formulario de filtros (categoría, texto, estado, precio máx).
-- `Pagination` - controles de paginación.
+### 3.4 Componentes reutilizables
+| Componente | Estado | Descripción |
+|---|---|---|
+| `ProductCard` | ✅ | Tarjeta de producto para el grid |
+| `FilterForm` | ✅ | Formulario de filtros (categoría, texto, estado, precio máx) |
+| `Pagination` | ✅ | Controles de paginación |
+| `Navbar` | ⏳ | Navegación con login/logout condicional según rol |
 
 ---
 
 ## FASE 4: UI/UX y Maquetación
-- **CSS Grid nativo** en la galería de productos (`grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))`).
-- **Bootstrap Grid** para la estructura general y formularios.
-- **Mobile-first** con Media Queries.
-- Paleta de colores coherente, tipografía personalizada (Google Fonts), modelo de cajas correcto.
+- **react-bootstrap** para componentes React (Card, Form, Button, Container, Row, Col, Badge, Alert, Pagination, etc.).
+- **CSS Grid nativo** solo donde react-bootstrap no es suficiente.
+- **Mobile-first** con sistema de grid responsive de react-bootstrap.
+- Paleta de colores coherente, tipografía personalizada.
+- CSS personalizado mínimo solo para estilos específicos (gradientes, etc.).
 
 ---
 
 ## Orden de ejecución
-1. **FASE 0** - Preparar estructura e instalar dependencias.
-2. **FASE 1** - Script SQL.
-3. **FASE 2.1** - Config backend + DB.
-4. **FASE 2.1.1** - Docker Compose para MySQL.
-5. **FASE 2.2-2.3** - Auth completo (register, login, logout, me, middleware).
-6. **FASE 2.4** - CRUD productos + categorías.
-7. **FASE 2.5** - Compraventas + listados usuario.
-8. **FASE 2.6** - Rutas admin.
-9. **FASE 3.1** - Infraestructura frontend (api.js, AuthContext, Router).
-10. **FASE 3.2** - Páginas públicas (Login, Register, Home, ProductDetail).
-11. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin).
-12. **FASE 4** - Estilos, responsive, CSS Grid, Bootstrap, detalles visuales.
+1. **FASE 0** - Preparar estructura e instalar dependencias. ✅
+2. **FASE 1** - Script SQL. ✅
+3. **FASE 2.1** - Config backend + DB. ✅
+4. **FASE 2.1.1** - Docker Compose para MySQL. ✅
+5. **FASE 2.2-2.3** - Auth completo (register, login, logout, me, middleware). ✅
+6. **FASE 2.4** - CRUD productos + categorías. ✅
+7. **FASE 2.5** - Compraventas + listados usuario. ✅
+8. **FASE 2.6** - Rutas admin. ✅
+9. **FASE 3.1** - Infraestructura frontend (api.js, AuthContext, Router). ✅
+10. **FASE 3.2** - Páginas públicas (Login, Register, Home, ProductDetail) con react-bootstrap. ✅
+11. **FASE 3.3** - Páginas privadas (DashboardUser, DashboardAdmin). ⏳
+12. **FASE 3.4** - Componente Navbar. ⏳
+13. **FASE 4** - Estilos adicionales, detalles visuales, responsive. ⏳
 
 ---
 
