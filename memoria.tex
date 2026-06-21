@@ -1,0 +1,353 @@
+\documentclass[12pt,a4paper,spanish]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Plataforma de Compraventa 2ª Mano}
+\fancyhead[R]{DAW 2025/2026}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+% ===== PORTADA =====
+\begin{titlepage}
+  \centering
+  \vspace*{4cm}
+
+  {\Huge\bfseries Plataforma de Compraventa\\[0.3cm] de Productos de 2ª Mano\par}
+  \vspace{1.5cm}
+  {\Large Memoria descriptiva del proyecto\par}
+  \vspace{2cm}
+  {\large Desarrollo de Aplicaciones Web\\[0.2cm]
+  Curso 2025/2026 --- Convocatoria II\par}
+  \vspace{1cm}
+  {\large Facultad de Informática --- Universidad de Murcia\par}
+  \vspace{3cm}
+
+  \begin{flushright}
+    \hrule\vspace{0.3cm}
+    \textbf{Autores:}\\[0.2cm]
+    [Nombre del alumno 1]\\[0.2cm]
+    [Nombre del alumno 2]\\[0.2cm]
+    \vspace{0.3cm}\hrule
+    \vspace{0.5cm}
+    \today
+  \end{flushright}
+\end{titlepage}
+
+% ===== ÍNDICE =====
+\tableofcontents
+\newpage
+
+% ===== 1. INTRODUCCIÓN =====
+\section{Introducción}
+
+La presente memoria describe el desarrollo de una plataforma web de compraventa de productos de segunda mano. La aplicación permite a los usuarios registrarse, publicar productos para su venta, buscar productos mediante filtros, solicitar la compra de artículos y gestionar sus operaciones. Los administradores disponen de un panel de control para supervisar usuarios y transacciones.
+
+\subsection{Tecnologías utilizadas}
+
+El sistema sigue una arquitectura cliente-servidor con separación estricta entre frontend y backend:
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Capa} & \textbf{Tecnologías} \\
+\hline
+Frontend & React 18, Vite 5, react-bootstrap 2.10, react-router-dom v6,\newline
+           CSS Grid nativo, fetch API, IBM Plex Sans \\
+\hline
+Backend  & Node.js, Express 5, mysql2 (promise), JSON Web Tokens (JWT),\newline
+           bcrypt, cookie-parser, cors, dotenv \\
+\hline
+Base de datos & MySQL 8.0, Docker Compose \\
+\hline
+Despliegue & Docker (contenedor MySQL), Vite dev server (frontend),\newline
+            Node.js (backend) \\
+\hline
+\end{tabularx}
+\caption{Stack tecnológico}
+\end{table}
+
+\subsection{Diagrama del sistema}
+
+El siguiente diagrama, escrito en Mermaid, representa la arquitectura en tres capas de la aplicación:
+
+\begin{lstlisting}[caption={Diagrama de arquitectura (Mermaid)}]
+graph TD
+    subgraph Frontend
+        A[React 18 + Vite 5]
+        A1[react-bootstrap + CSS Grid]
+        A2[fetch API + Context API]
+        A3[React Router DOM v6]
+    end
+
+    subgraph Backend
+        B[Node.js + Express 5]
+        B1[JWT · cookie HttpOnly]
+        B2[bcrypt + mysql2/promise]
+        B3[cors + cookie-parser + dotenv]
+    end
+
+    subgraph Database
+        C[MySQL 8.0 · Docker]
+        C1[usuarios]
+        C2[productos]
+        C3[categorias]
+        C4[compraventas]
+    end
+
+    Frontend -->|fetch + cookies| Backend
+    Backend -->|Pool de conexiones| Database
+\end{lstlisting}
+
+\noindent\textit{Nota:} este diagrama puede visualizarse en \url{https://mermaid.live}.
+
+\subsection{Diagrama de comportamiento}
+
+El siguiente diagrama de secuencia ilustra los flujos principales de la aplicación:
+
+\begin{lstlisting}[caption={Diagrama de comportamiento (Mermaid)}]
+sequenceDiagram
+    actor U as Usuario
+    participant F as Frontend (React)
+    participant B as Backend (Express)
+    participant D as MySQL
+
+    %% Registro y Login
+    U->>F: Registro (nombre, email, clave)
+    F->>B: POST /api/auth/register
+    B->>D: INSERT usuarios (hash bcrypt)
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Redirige a /login
+
+    U->>F: Login (email, clave)
+    F->>B: POST /api/auth/login
+    B->>D: SELECT usuarios WHERE email
+    D-->>B: datos usuario
+    B->>B: bcrypt.compare(clave, hash)
+    B-->>F: 200 + cookie JWT HttpOnly
+    F-->>U: Redirige a /dashboard o /admin
+
+    %% Productos
+    U->>F: Ver productos
+    F->>B: GET /api/productos?filtros&page
+    B->>D: SELECT productos + COUNT
+    D-->>B: productos + total
+    B-->>F: JSON con paginación
+    F-->>U: Grid de productos
+
+    U->>F: Crear producto
+    F->>B: POST /api/productos (cookie JWT)
+    B->>B: verifica JWT (middleware)
+    B->>D: INSERT productos (vendedor_id)
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Producto publicado
+
+    %% Compra
+    U->>F: Solicitar compra
+    F->>B: POST /api/compraventas (cookie JWT)
+    B->>B: verifica JWT (middleware)
+    B->>B: valida no auto-compra
+    B->>B: valida no duplicado
+    B->>D: INSERT compraventas
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Compra solicitada
+
+    %% Admin
+    actor A as Admin
+    A->>F: Ver panel admin
+    F->>B: GET /api/admin/usuarios (cookie JWT)
+    B->>B: verifica rol = admin
+    B->>D: SELECT todos usuarios
+    D-->>B: lista usuarios
+    B-->>F: JSON usuarios
+    F->>B: GET /api/admin/compraventas (cookie JWT)
+    B->>D: SELECT todas compraventas
+    D-->>B: lista compraventas
+    B-->>F: JSON compraventas
+    F-->>A: Tablas + tarjetas resumen
+\end{lstlisting}
+
+\noindent\textit{Nota:} este diagrama puede visualizarse en \url{https://mermaid.live}.
+
+\subsection{Modelo de datos}
+
+El siguiente diagrama entidad-relación representa las tablas de la base de datos y sus relaciones:
+
+\begin{lstlisting}[caption={Diagrama del modelo de datos (Mermaid)}]
+erDiagram
+    usuarios ||--o{ productos : "vende"
+    usuarios ||--o{ compraventas : "compra"
+    categorias ||--o{ productos : "clasifica"
+    productos ||--o| compraventas : "se vende en"
+
+    usuarios {
+        INT id PK
+        VARCHAR nombre
+        VARCHAR apellidos
+        VARCHAR email UK
+        VARCHAR clave "hash bcrypt"
+        ENUM rol "admin, usuario"
+        DATETIME fecha_registro
+    }
+
+    categorias {
+        INT id PK
+        VARCHAR nombre UK
+    }
+
+    productos {
+        INT id PK
+        VARCHAR titulo
+        TEXT descripcion
+        DECIMAL precio "10,2"
+        ENUM estado "nuevo..para piezas"
+        DATETIME fecha_publicacion
+        INT categoria_id FK
+        INT num_visualizaciones
+        BOOL envio_disponible
+        VARCHAR lugar_recogida
+        INT vendedor_id FK
+    }
+
+    compraventas {
+        INT id PK
+        INT producto_id FK
+        INT comprador_id FK
+        DATETIME fecha_solicitud
+    }
+\end{lstlisting}
+
+\noindent\textit{Nota:} este diagrama puede visualizarse en \url{https://mermaid.live}.
+
+\newpage
+
+% ===== 2. DESCRIPCIÓN DE LA FUNCIONALIDAD =====
+\section{Descripción de la funcionalidad}
+
+A continuación se detallan las vistas implementadas en el frontend y su funcionamiento.
+
+\subsection{Navbar (barra de navegación)}
+
+Barra de navegación superior presente en todas las páginas. Se adapta al estado de autenticación y al rol del usuario:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No autenticado}: muestra enlaces a «Inicio» y botones «Iniciar Sesión» y «Registrarse» en la zona derecha.
+  \item \textbf{Usuario autenticado}: muestra «Inicio», «Mi Panel» y en la zona derecha el nombre del usuario junto a un botón «Cerrar Sesión».
+  \item \textbf{Administrador}: muestra «Inicio», «Panel Admin» y las mismas opciones de sesión.
+\end{itemize}
+
+Utiliza el componente \texttt{Navbar} de react-bootstrap con \texttt{expand="lg"} para colapsar en pantallas pequeñas.
+
+\subsection{Login y Register}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Login}: formulario con campos de email y contraseña. Al enviar, se realiza una petición POST a \texttt{/api/auth/login}. El backend verifica las credenciales con bcrypt, genera un JWT y lo envía en una cookie HttpOnly. Tras el login, se redirige al panel correspondiente según el rol.
+  \item \textbf{Register}: formulario con nombre, apellidos, email, contraseña y confirmación. Valida que las contraseñas coincidan antes de enviar a \texttt{/api/auth/register}. Tras el registro, redirige al login.
+\end{itemize}
+
+Ambos formularios están centrados mediante el sistema de grid de Bootstrap (\texttt{Container > Row > Col}) y usan \texttt{Card} con sombra para destacar el formulario.
+
+\subsection{HomePage}
+
+Página principal pública que muestra el catálogo de productos. Sus funcionalidades son:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Filtros}: formulario con campos de búsqueda por texto, categoría, estado y precio máximo. Los filtros se envían como query parameters a \texttt{GET /api/productos}.
+  \item \textbf{Galería de productos}: utiliza CSS Grid nativo (\texttt{grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))}) para mostrar las tarjetas de producto de forma responsive.
+  \item \textbf{Paginación}: componente de paginación con navegación inteligente (elipsis para páginas intermedias) basado en react-bootstrap \texttt{Pagination}.
+  \item \textbf{Indicador de carga}: spinner mientras se espera la respuesta del backend.
+\end{itemize}
+
+\subsection{ProductDetail}
+
+Página de detalle de un producto que muestra:
+
+\begin{itemize}[leftmargin=*]
+  \item Título, precio, estado (badge), categoría, visualizaciones, disponibilidad de envío (en verde o rojo), lugar de recogida y fecha de publicación.
+  \item Descripción del producto e información del vendedor.
+  \item Botón «Solicitar Compra» (visible solo para usuarios no administradores y que no sean el vendedor). Al pulsarlo, se llama a \texttt{POST /api/compraventas}.
+  \item Los administradores ven un mensaje informativo indicando que no pueden comprar.
+  \item El vendedor ve un mensaje «Este es tu producto».
+\end{itemize}
+
+El layout usa \texttt{Row/Col} de Bootstrap para una disposición limpia y responsive.
+
+\subsection{DashboardUser}
+
+Panel privado para usuarios autenticados, organizado en cuatro pestañas (\texttt{Tabs} de react-bootstrap):
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Crear Producto}: formulario completo con título, precio, descripción, estado, categoría, lugar de recogida y disponibilidad de envío. Al enviar, se llama a \texttt{POST /api/productos}. El formulario usa CSS Grid (\texttt{filters-grid}) para distribuir los campos en columnas adaptables.
+  \item \textbf{En Venta}: grid de productos actualmente en venta del usuario (productos sin compraventa asociada). Usa el mismo componente \texttt{ProductCard} que la HomePage.
+  \item \textbf{Vendidos}: tabla con el historial de productos vendidos, mostrando título, precio, comprador y fecha.
+  \item \textbf{Comprados}: tabla con el historial de productos comprados, mostrando título, precio, vendedor y fecha.
+\end{enumerate}
+
+\subsection{DashboardAdmin}
+
+Panel exclusivo para el rol administrador:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Tarjetas de resumen}: tres tarjetas con CSS Grid (\texttt{stats-grid}) que muestran el total de usuarios registrados, total de compraventas y volumen total en euros.
+  \item \textbf{Tabla de usuarios}: listado completo de usuarios con ID, nombre, email, rol (badge de color) y fecha de registro.
+  \item \textbf{Tabla de compraventas}: listado completo de transacciones con ID, producto, precio, vendedor, comprador y fecha.
+\end{itemize}
+
+\newpage
+
+% ===== 3. DISCUSIÓN Y CONCLUSIONES =====
+\section{Discusión y conclusiones}
+
+\subsection{Dificultades encontradas}
+
+Durante el desarrollo del proyecto se enfrentaron diversos retos técnicos:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{React StrictMode}: en modo desarrollo, StrictMode ejecuta los efectos (\texttt{useEffect}) dos veces, lo que provocaba que las visualizaciones de los productos se incrementaran de 2 en 2. Se solucionó eliminando StrictMode del archivo \texttt{main.jsx}.
+  \item \textbf{Codificación UTF-8}: los caracteres especiales (tildes, eñes) se mostraban incorrectamente en la base de datos. Se resolvió configurando el charset \texttt{utf8mb4} en el servidor MySQL, en el pool de conexiones y en el script de inicialización.
+  \item \textbf{CSS personalizado excesivo}: inicialmente se acumularon más de 550 líneas de CSS personalizado que duplicaban funcionalidad ya proporcionada por react-bootstrap. Se realizó un refactor completo, eliminando el 84\% del CSS y delegando los estilos a react-bootstrap.
+  \item \textbf{Gestión de cookies cross-origin}: al estar el frontend (puerto 5173) y el backend (puerto 3000) en orígenes distintos, fue necesario configurar CORS con \texttt{credentials: true} y asegurar que las peticiones fetch incluyeran \texttt{credentials: 'include'}.
+\end{itemize}
+
+\subsection{Aprendizajes}
+
+El proyecto ha permitido poner en práctica los conocimientos adquiridos en la asignatura:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{React con Context API}: gestión del estado global de autenticación sin necesidad de librerías externas como Redux.
+  \item \textbf{Express con JWT}: implementación de autenticación stateless mediante tokens JWT almacenados en cookies HttpOnly, protegiendo contra ataques XSS.
+  \item \textbf{MySQL con mysql2/promise}: uso de consultas parametrizadas para prevenir inyección SQL y manejo de transacciones con async/await.
+  \item \textbf{CSS Grid nativo}: aplicación de \texttt{grid-template-columns} con \texttt{auto-fill} y \texttt{auto-fit} para layouts responsive sin depender exclusivamente del grid de Bootstrap.
+  \item \textbf{Docker Compose}: contenedorización de la base de datos MySQL para facilitar el despliegue y la replicabilidad del entorno de desarrollo.
+\end{itemize}
+
+\subsection{Posibles mejoras futuras}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Imágenes de productos}: incorporar subida de imágenes reales para cada producto, almacenándolas en el servidor o en un servicio cloud.
+  \item \textbf{Sistema de mensajería}: implementar un chat entre comprador y vendedor para negociar detalles de la transacción.
+  \item \textbf{Pasarela de pago}: integrar un sistema de pago electrónico para completar las transacciones dentro de la plataforma.
+  \item \textbf{Internacionalización}: añadir soporte multi-idioma con librerías como \texttt{i18next}.
+  \item \textbf{Tests automatizados}: incorporar tests unitarios y de integración con Jest y React Testing Library.
+\end{itemize}
+
+\subsection{Conclusión}
+
+Se ha desarrollado una aplicación web completa de compraventa de productos de segunda mano que cumple con los requisitos funcionales y tecnológicos establecidos en el enunciado de la práctica. La arquitectura separada en frontend (React + Vite) y backend (Express + MySQL) proporciona una base sólida y escalable. El uso de react-bootstrap y CSS Grid nativo ha permitido crear una interfaz responsive y estéticamente coherente con un mínimo de CSS personalizado. La implementación de autenticación con JWT y cookies HttpOnly garantiza la seguridad de las sesiones de usuario.
+
+\end{document}

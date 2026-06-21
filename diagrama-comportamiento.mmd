@@ -1,0 +1,62 @@
+sequenceDiagram
+    actor U as Usuario
+    participant F as Frontend (React)
+    participant B as Backend (Express)
+    participant D as MySQL
+
+    %% Registro y Login
+    U->>F: Registro (nombre, email, clave)
+    F->>B: POST /api/auth/register
+    B->>D: INSERT usuarios (hash bcrypt)
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Redirige a /login
+
+    U->>F: Login (email, clave)
+    F->>B: POST /api/auth/login
+    B->>D: SELECT usuarios WHERE email
+    D-->>B: datos usuario
+    B->>B: bcrypt.compare(clave, hash)
+    B-->>F: 200 + cookie JWT HttpOnly
+    F-->>U: Redirige a /dashboard o /admin
+
+    %% Productos
+    U->>F: Ver productos
+    F->>B: GET /api/productos?filtros&page
+    B->>D: SELECT productos + COUNT
+    D-->>B: productos + total
+    B-->>F: JSON con paginación
+    F-->>U: Grid de productos
+
+    U->>F: Crear producto
+    F->>B: POST /api/productos (cookie JWT)
+    B->>B: verifica JWT (middleware)
+    B->>D: INSERT productos (vendedor_id)
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Producto publicado
+
+    %% Compra
+    U->>F: Solicitar compra
+    F->>B: POST /api/compraventas (cookie JWT)
+    B->>B: verifica JWT (middleware)
+    B->>B: valida no auto-compra
+    B->>B: valida no duplicado
+    B->>D: INSERT compraventas
+    D-->>B: OK
+    B-->>F: 201 Created
+    F-->>U: Compra solicitada
+
+    %% Admin
+    actor A as Admin
+    A->>F: Ver panel admin
+    F->>B: GET /api/admin/usuarios (cookie JWT)
+    B->>B: verifica rol = admin
+    B->>D: SELECT todos usuarios
+    D-->>B: lista usuarios
+    B-->>F: JSON usuarios
+    F->>B: GET /api/admin/compraventas (cookie JWT)
+    B->>D: SELECT todas compraventas
+    D-->>B: lista compraventas
+    B-->>F: JSON compraventas
+    F-->>A: Tablas + tarjetas resumen

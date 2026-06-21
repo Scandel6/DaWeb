@@ -1,0 +1,52 @@
+erDiagram
+	direction TB
+	usuarios {
+		INT id PK ""  
+		VARCHAR nombre  ""  
+		VARCHAR apellidos  ""  
+		VARCHAR email UK ""  
+		VARCHAR clave  "hash bcrypt"  
+		ENUM rol  "admin, usuario"  
+		DATETIME fecha_registro  ""  
+	}
+
+	productos {
+		INT id PK ""  
+		VARCHAR titulo  ""  
+		TEXT descripcion  ""  
+		DECIMAL precio  "10,2"  
+		ENUM estado  "nuevo..para piezas"  
+		DATETIME fecha_publicacion  ""  
+		INT categoria_id FK ""  
+		INT num_visualizaciones  ""  
+		BOOL envio_disponible  ""  
+		VARCHAR lugar_recogida  ""  
+		INT vendedor_id FK ""  
+	}
+
+	compraventas {
+		INT id PK ""  
+		INT producto_id FK ""  
+		INT comprador_id FK ""  
+		DATETIME fecha_solicitud  ""  
+	}
+
+	categorias {
+		INT id PK ""  
+		VARCHAR nombre UK ""  
+	}
+
+	Untitled-Entity {
+
+	}
+
+	Untitled-Entity-1 {
+
+	}
+
+	usuarios||--o{productos:"vende"
+	usuarios||--o{compraventas:"compra"
+	categorias||--o{productos:"clasifica"
+	productos||--o|compraventas:"se vende en"
+	usuarios}|--|{Untitled-Entity:"  "
+	usuarios}|--|{Untitled-Entity-1:"  "

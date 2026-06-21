@@ -1,0 +1,209 @@
+\documentclass[12pt,a4paper,spanish]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{float}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Plataforma de Compraventa 2ª Mano}
+\fancyhead[R]{DAW 2025/2026}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+% ===== PORTADA =====
+\begin{titlepage}
+  \centering
+  \vspace*{4cm}
+
+  {\Huge\bfseries Plataforma de Compraventa\\[0.3cm] de Productos de 2ª Mano\par}
+  \vspace{1.5cm}
+  {\Large Memoria descriptiva del proyecto\par}
+  \vspace{2cm}
+  {\large Desarrollo de Aplicaciones Web\\[0.2cm]
+  Curso 2025/2026 --- Convocatoria II\par}
+  \vspace{1cm}
+  {\large Facultad de Informática --- Universidad de Murcia\par}
+  \vspace{3cm}
+
+  
+    \hrule\vspace{0.3cm}
+    \textbf{Autor:}\\[0.2cm]
+    Salvador Candel Carrillo\\[0.2cm]
+    salvador.candelc@um.es\\[0.2cm]
+    \vspace{0.3cm}\hrule
+    \vspace{0.5cm}
+    \today
+\end{titlepage}
+
+% ===== ÍNDICE =====
+\tableofcontents
+\newpage
+
+% ===== 1. INTRODUCCIÓN =====
+\section{Introducción}
+
+Esta memoria describe el desarrollo de una plataforma web de compraventa de productos de segunda mano. La aplicación permite a los usuarios registrarse, publicar productos para su venta, buscar productos mediante filtros, solicitar la compra de artículos y gestionar sus operaciones. Los administradores disponen de un panel de control para supervisar usuarios y transacciones.
+
+\subsection{Tecnologías utilizadas}
+
+El sistema sigue una arquitectura cliente-servidor con separación estricta entre frontend y backend:
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Capa} & \textbf{Tecnologías} \\
+\hline
+Frontend & React 18, Vite 5, react-bootstrap 2.10, react-router-dom v6,
+           CSS Grid nativo, fetch API \\
+\hline
+Backend  & Node.js, Express 5, mysql2 (promise), JSON Web Tokens (JWT),
+           bcrypt, cookie-parser, cors, dotenv \\
+\hline
+Base de datos & MySQL 8.0, Docker Compose \\
+\hline
+Despliegue & Docker (contenedor MySQL), Vite dev server (frontend),
+            Node.js (backend) \\
+\hline
+\end{tabularx}
+\caption{Stack tecnológico}
+\end{table}
+
+\subsection{Diagrama de comportamiento}
+
+El siguiente diagrama de secuencia ilustra los flujos principales de la aplicación:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{diagrama-comportamiento.png}
+    \caption{Diagrama de comportamiento}
+    \label{fig:comportamiento}
+\end{figure}
+
+\subsection{Modelo de datos}
+
+El siguiente diagrama entidad-relación representa las tablas de la base de datos y sus relaciones:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{diagrama-modelo.png}
+    \caption{Estructura del modelo}
+    \label{fig:modelo}
+\end{figure}
+
+
+\newpage
+
+% ===== 2. DESCRIPCIÓN DE LA FUNCIONALIDAD =====
+\section{Descripción de la funcionalidad}
+
+A continuación se detallan las vistas implementadas en el frontend y su funcionamiento.
+
+\subsection{Navbar (barra de navegación)}
+
+Barra de navegación superior presente en todas las páginas. Se adapta al estado de autenticación y al rol del usuario:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No autenticado}: muestra botones \textbf{Iniciar Sesión} y \textbf{Registrarse} en la zona derecha.
+  \item \textbf{Usuario autenticado}: muestra \textbf{Mi Panel} y en la zona derecha el nombre del usuario junto a un botón \textbf{Cerrar sesión}.
+  \item \textbf{Administrador}: muestra \textbf{Panel Admin} y las mismas opciones de sesión.
+\end{itemize}
+
+Utiliza el componente \texttt{Navbar} de react-bootstrap con \texttt{expand="lg"} para colapsar en pantallas pequeñas.
+
+\subsection{Login y Register}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Login}: formulario con campos de email y contraseña. Al enviar, se realiza una petición POST a \texttt{/api/auth/login}. El backend verifica las credenciales con bcrypt, genera un JWT y lo envía en una cookie HttpOnly. Tras el login, se redirige al panel correspondiente según el rol.
+  \item \textbf{Register}: formulario con nombre, apellidos, email, contraseña y confirmación. Valida que las contraseñas coincidan antes de enviar a \texttt{/api/auth/register}. Tras el registro, redirige al login.
+\end{itemize}
+
+Ambos formularios están centrados mediante grid de Bootstrap  y usan \texttt{Card} con sombra para destacar el formulario.
+
+\subsection{HomePage}
+
+Página principal pública que muestra el catálogo de productos. Sus funcionalidades son:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Filtros}: formulario con campos de búsqueda por texto, categoría, estado y precio máximo. Los filtros se envían como query parameters a \texttt{GET /api/productos}.
+  \item \textbf{Galería de productos}: utiliza CSS Grid nativo (\texttt{grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))}) para mostrar las tarjetas de producto de forma responsive.
+  \item \textbf{Paginación}: componente de paginación basado en react-bootstrap \texttt{Pagination}.
+  \item \textbf{Indicador de carga}: spinner mientras se espera la respuesta del backend.
+\end{itemize}
+
+\subsection{ProductDetail}
+
+Página de detalle de un producto que muestra:
+
+\begin{itemize}[leftmargin=*]
+  \item Título, precio, estado (badge), categoría, visualizaciones, disponibilidad de envío (en verde o rojo), lugar de recogida y fecha de publicación.
+  \item Descripción del producto e información del vendedor.
+  \item Botón \textbf{Solicitar Compra} (visible solo para usuarios no administradores y que no sean el vendedor). Al pulsarlo, se llama a \texttt{POST /api/compraventas}.
+  \item Los administradores ven un mensaje informativo indicando que no pueden comprar.
+  \item El vendedor ve un mensaje \textbf{Este es tu producto}.
+\end{itemize}
+
+El layout usa \texttt{Row} y \texttt{Col} de Bootstrap para una disposición limpia y responsive.
+
+\subsection{DashboardUser}
+
+Panel privado para usuarios autenticados, organizado en cuatro pestañas (\texttt{Tabs} de react-bootstrap):
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Crear Producto}: formulario completo con título, precio, descripción, estado, categoría, lugar de recogida y disponibilidad de envío. Al enviar, se llama a \texttt{POST /api/productos}.
+  
+  \item \textbf{En Venta}: grid de productos actualmente en venta del usuario (productos sin compraventa asociada). Usa el mismo componente \texttt{ProductCard} que la HomePage.
+  \item \textbf{Vendidos}: tabla con el historial de productos vendidos, mostrando título, precio, comprador y fecha.
+  \item \textbf{Comprados}: tabla con el historial de productos comprados, mostrando título, precio, vendedor y fecha.
+\end{enumerate}
+
+\subsection{DashboardAdmin}
+
+Panel exclusivo para el rol administrador:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Tarjetas de resumen}: tres tarjetas que muestran el total de usuarios registrados, total de compraventas y volumen total en euros.
+  \item \textbf{Tabla de usuarios}: listado completo de usuarios con ID, nombre, email, rol (badge de color) y fecha de registro.
+  \item \textbf{Tabla de compraventas}: listado completo de transacciones con ID, producto, precio, vendedor, comprador y fecha.
+\end{itemize}
+
+\newpage
+
+% ===== 3. DISCUSIÓN Y CONCLUSIONES =====
+\section{Discusión y conclusiones}
+
+\subsection{Dificultades encontradas}
+
+Durante el desarrollo del proyecto se enfrentaron diversos retos técnicos:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{React StrictMode}: en modo desarrollo, StrictMode ejecuta los efectos (\texttt{useEffect}) dos veces, lo que provocaba que las visualizaciones de los productos se incrementaran de 2 en 2. Se solucionó eliminando StrictMode del archivo \texttt{main.jsx}.
+  \item \textbf{Desarrollo del Backend}: no he podido implementar de forma satisfactoria el uso de plantillas (\textit{handlebars} para Express) en el servidor. Lo intenté con el panel de \textbf{Administrador}, pero no he sido capaz de manejar correctamente las redirecciones de vuelta al front, así que no se ha acabado dejando en el proyecto.
+  \item \textbf{Paginación}: La paginación en la galería de productos fue complicada, necesitando cambiar el backend para manejar offsets en las peticiones a productos.
+\end{itemize}
+
+\subsection{Posibles mejoras futuras}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Imágenes de productos}: incorporar subida de imágenes reales para cada producto, almacenándolas en el servidor o externamente.
+  \item \textbf{Pasarela de pago}: integrar un sistema de pago electrónico para completar las transacciones dentro de la plataforma.
+  \item \textbf{Tests automatizados}: incorporar tests unitarios y de integración con Jest y React Testing Library.
+  \item \textbf{OAuth2}: sería interesante poder añadir un sistema de verificación distinto al tradicional.
+\end{itemize}
+
+\subsection{Conclusión}
+
+Se ha desarrollado una aplicación web completa de compraventa de productos de segunda mano que cumple con los requisitos funcionales y tecnológicos establecidos en el enunciado de la práctica.
+La arquitectura separada en frontend (React + Vite) y backend (Express + MySQL) proporciona una base sólida y escalable. El uso de react-bootstrap y CSS Grid nativo ha permitido crear una interfaz responsive y estéticamente coherente con un mínimo de CSS personalizado.
+
+\end{document}
