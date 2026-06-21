@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const compraventaRoutes = require('./routes/compraventas');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = 3000;
@@ -19,6 +20,7 @@ app.use(cors({
 app.use('/api/auth', authRoutes);
 app.use('/api/productos', productRoutes);
 app.use('/api/compraventas', compraventaRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/', (req, res) => {
     res.json({ message: 'API Compraventa 2ª Mano' });

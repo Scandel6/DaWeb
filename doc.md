@@ -158,3 +158,22 @@ curl "http://localhost:3000/api/compraventas/usuarios/2/venta?page=1&limit=10"
 ```bash
 curl "http://localhost:3000/api/compraventas/usuarios/2/vendidos?page=1&limit=10"
 ```
+
+### Administración (`/api/admin`)
+
+| Método | Endpoint | Descripción | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/admin/usuarios` | Listar todos los usuarios | Sí (gestor) |
+| GET | `/api/admin/compraventas` | Listar todas las compraventas | Sí (gestor) |
+
+#### Ejemplo: Obtener todos los usuarios (requiere cookie de autenticación con rol gestor)
+```bash
+curl "http://localhost:3000/api/admin/usuarios" \
+  -b "accessToken=TU_TOKEN_AQUI"
+```
+
+#### Ejemplo: Obtener todas las compraventas (requiere cookie de autenticación con rol gestor)
+```bash
+curl "http://localhost:3000/api/admin/compraventas" \
+  -b "accessToken=TU_TOKEN_AQUI"
+```
