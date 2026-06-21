@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS compraventa_db;
 CREATE DATABASE compraventa_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE compraventa_db;
